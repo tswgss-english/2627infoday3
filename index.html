@@ -1,0 +1,1580 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Speak Up! P6 Drama &amp; Debate Challenge</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --eye-bg: #e3f0e7;
+      --eye-card: #f6fbf8;
+      --eye-soft: #ebf5ee;
+      --eye-muted: #d9eadf;
+      --eye-border: #c9dfd1;
+      --eye-text: #1f3329;
+    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--eye-bg) !important;
+      color: var(--eye-text);
+      -webkit-tap-highlight-color: transparent;
+    }
+    .eye-card {
+      background-color: var(--eye-card);
+      border: 1px solid var(--eye-border);
+    }
+    .eye-soft {
+      background-color: var(--eye-soft);
+      border: 1px solid var(--eye-border);
+    }
+    .word-chip {
+      transition: transform 0.12s ease, background-color 0.15s ease;
+    }
+    .word-chip:active {
+      transform: scale(0.95);
+    }
+    @keyframes pulseRing {
+      0% { box-shadow: 0 0 0 0 rgba(225, 29, 72, 0.45); }
+      70% { box-shadow: 0 0 0 14px rgba(225, 29, 72, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(225, 29, 72, 0); }
+    }
+    .recording-pulse {
+      animation: pulseRing 1.4s infinite;
+    }
+  </style>
+</head>
+<body class="min-h-screen pb-12">
+
+  <!-- Top Header -->
+  <header class="bg-emerald-900 text-white shadow-md sticky top-0 z-30">
+    <div class="max-w-4xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5">
+        <span class="text-2xl sm:text-3xl">🎭</span>
+        <div>
+          <h1 class="text-base sm:text-xl font-extrabold tracking-tight leading-tight">
+            Speak Up! Drama &amp; Debate Stage
+          </h1>
+          <p class="text-xs text-emerald-200">
+            Primary 6 Interactive English Speaking Game
+          </p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <div class="bg-emerald-950/70 border border-emerald-700 px-3 py-1.5 rounded-full text-xs sm:text-sm font-bold flex items-center gap-1.5">
+          <span>🏆</span>
+          <span>Best Score:</span>
+          <span id="best-score-badge" class="text-amber-300">--</span>
+        </div>
+        <button onclick="app.openTeacherModal()"
+          class="bg-teal-700 hover:bg-teal-600 border border-teal-500 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-1">
+          <span>⚙️</span>
+          <span class="hidden sm:inline">Teacher</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-4xl mx-auto px-4 pt-4 space-y-4">
+
+    <!-- Clear Instructions for Primary 6 Students -->
+    <section class="eye-card rounded-2xl shadow-sm p-4 sm:p-5">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <span class="bg-emerald-700 text-white text-xs font-bold px-2.5 py-1 rounded-full">INSTRUCTIONS</span>
+          <h2 class="font-bold text-base sm:text-lg text-emerald-950">
+            How to Play (For Primary 6 Students)
+          </h2>
+        </div>
+        <button onclick="app.toggleInstructions()" id="inst-toggle-btn"
+          class="text-xs font-semibold text-teal-800 hover:text-teal-950 underline px-2 py-1">
+          Hide
+        </button>
+      </div>
+
+      <div id="inst-body" class="mt-3 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 text-sm">
+        <div class="eye-soft rounded-xl p-3">
+          <div class="font-bold text-emerald-900 mb-1">1. Check Your Role</div>
+          <p class="text-xs leading-relaxed opacity-90">
+            Look at your random sentence below. Act with emotion for <strong>Drama</strong>, or speak firmly for <strong>Debate</strong>!
+          </p>
+        </div>
+        <div class="eye-soft rounded-xl p-3">
+          <div class="font-bold text-emerald-900 mb-1">2. Listen &amp; Practice</div>
+          <p class="text-xs leading-relaxed opacity-90">
+            Tap <strong>Listen Demo</strong> to hear the British voice demo, or tap any single word to check its pronunciation.
+          </p>
+        </div>
+        <div class="eye-soft rounded-xl p-3">
+          <div class="font-bold text-emerald-900 mb-1">3. Record Your Voice</div>
+          <p class="text-xs leading-relaxed opacity-90">
+            Tap <strong>Start Recording</strong>, read the complete sentence loudly and clearly, then tap <strong>Stop &amp; Score</strong>.
+          </p>
+        </div>
+        <div class="eye-soft rounded-xl p-3">
+          <div class="font-bold text-emerald-900 mb-1">4. See Your Score!</div>
+          <p class="text-xs leading-relaxed opacity-90">
+            Get your score out of <strong>100</strong>, listen to your own voice, and read the coach's encouraging feedback!
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Mode Filter & Single Random Sentence Button -->
+    <section class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5">
+      <div class="grid grid-cols-3 gap-1.5 p-1 rounded-xl" style="background-color: var(--eye-muted);">
+        <button id="filter-all" onclick="app.setFilter('all')"
+          class="py-2 px-3 rounded-lg font-bold text-xs sm:text-sm transition shadow-sm bg-emerald-800 text-white">
+          ✨ Random Mix
+        </button>
+        <button id="filter-drama" onclick="app.setFilter('drama')"
+          class="py-2 px-3 rounded-lg font-bold text-xs sm:text-sm transition text-emerald-950 hover:bg-white/50">
+          🎭 Drama
+        </button>
+        <button id="filter-debate" onclick="app.setFilter('debate')"
+          class="py-2 px-3 rounded-lg font-bold text-xs sm:text-sm transition text-emerald-950 hover:bg-white/50">
+          ⚖️ Debate
+        </button>
+      </div>
+
+      <button onclick="app.pickRandomSentence()"
+        class="bg-teal-700 hover:bg-teal-800 active:scale-95 text-white px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold shadow-sm transition flex items-center justify-center gap-1.5">
+        <span>🎲</span>
+        <span>New Random Sentence</span>
+      </button>
+    </section>
+
+    <!-- Main Stage Card (One Simple Complete Sentence) -->
+    <section class="eye-card rounded-2xl shadow-md overflow-hidden">
+      <div class="bg-emerald-950 text-white px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <span id="stage-type-pill" class="bg-emerald-700 text-emerald-50 text-xs font-extrabold px-2.5 py-1 rounded-full uppercase tracking-wide">
+            🎭 Drama Stage
+          </span>
+          <span id="role-badge" class="bg-amber-400 text-emerald-950 text-xs font-extrabold px-2.5 py-1 rounded-full">
+            🕵️ Young Detective
+          </span>
+        </div>
+        <span class="text-xs text-emerald-200">
+          💡 Tap any word below to hear how it sounds!
+        </span>
+      </div>
+
+      <div class="p-5 sm:p-7 space-y-4">
+        <!-- Stage Tip -->
+        <div class="bg-amber-50 border border-amber-200 rounded-xl px-4 py-2.5 text-xs sm:text-sm text-amber-950 flex items-start gap-2">
+          <span class="text-base leading-none mt-0.5">🎬</span>
+          <div>
+            <span class="font-extrabold">Stage Tip: </span>
+            <span id="delivery-tip" class="font-medium"></span>
+          </div>
+        </div>
+
+        <!-- The Single Complete Sentence -->
+        <div class="py-5 px-3 sm:px-6 rounded-2xl eye-soft text-center">
+          <div id="sentence-container" class="flex flex-wrap items-center justify-center gap-x-2 gap-y-2.5"></div>
+        </div>
+
+        <!-- Word Color Legend (Appears after speech word check) -->
+        <div id="word-legend" class="hidden flex-wrap items-center justify-center gap-4 text-xs font-semibold">
+          <span class="inline-flex items-center gap-1.5 text-emerald-800">
+            <span class="w-3 h-3 rounded-full bg-emerald-500 inline-block"></span> Clear Pronunciation!
+          </span>
+          <span class="inline-flex items-center gap-1.5 text-amber-800">
+            <span class="w-3 h-3 rounded-full bg-amber-400 inline-block"></span> Tap Word to Practice
+          </span>
+        </div>
+
+        <!-- British Voice Picker + Demo & Voice Recording Controls -->
+        <div class="pt-1 flex flex-col items-center gap-3.5">
+
+          <!-- British Female Voice Selector -->
+          <div class="flex flex-wrap items-center justify-center gap-2 text-xs">
+            <label for="voice-select" class="font-bold text-emerald-900">🇬🇧 Demo Voice:</label>
+            <select id="voice-select" onchange="app.onVoiceChange(this.value)"
+              class="eye-soft rounded-lg px-2.5 py-1.5 text-xs font-semibold text-emerald-950 max-w-[260px] sm:max-w-xs focus:outline-none focus:ring-2 focus:ring-teal-600">
+              <option value="">🇬🇧 British Female (Auto)</option>
+            </select>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-center gap-2.5">
+            <button onclick="app.speakDemo(0.92)"
+              class="bg-teal-700 hover:bg-teal-800 active:scale-95 text-white font-bold px-4 py-2.5 rounded-xl text-sm shadow-sm transition">
+              🔊 Listen Demo
+            </button>
+            <button onclick="app.speakDemo(0.72)"
+              class="eye-soft hover:bg-emerald-100 active:scale-95 text-emerald-950 font-bold px-4 py-2.5 rounded-xl text-sm transition">
+              🐢 Slow Demo
+            </button>
+          </div>
+
+          <div class="w-full max-w-md flex flex-col items-center gap-2.5 pt-1">
+            <button id="record-btn" onclick="app.toggleRecord()"
+              class="w-full py-4 px-6 rounded-2xl font-extrabold text-lg sm:text-xl text-white bg-emerald-700 hover:bg-emerald-800 active:scale-95 shadow-lg transition flex items-center justify-center gap-2.5">
+              <span id="record-btn-icon">🎙️</span>
+              <span id="record-btn-label">Start Recording</span>
+              <span id="record-timer" class="hidden text-sm bg-black/25 px-2.5 py-0.5 rounded-full font-mono">00:00</span>
+            </button>
+
+            <!-- Live Volume Meter -->
+            <div id="meter-wrap" class="hidden w-full flex-col items-center gap-1.5 py-1">
+              <div id="volume-bars" class="flex items-end justify-center gap-1.5 h-8">
+                <div class="v-bar w-2.5 bg-emerald-500 rounded-full transition-all duration-75" style="height: 20%"></div>
+                <div class="v-bar w-2.5 bg-emerald-500 rounded-full transition-all duration-75" style="height: 20%"></div>
+                <div class="v-bar w-2.5 bg-emerald-500 rounded-full transition-all duration-75" style="height: 20%"></div>
+                <div class="v-bar w-2.5 bg-emerald-500 rounded-full transition-all duration-75" style="height: 20%"></div>
+                <div class="v-bar w-2.5 bg-emerald-500 rounded-full transition-all duration-75" style="height: 20%"></div>
+                <div class="v-bar w-2.5 bg-emerald-500 rounded-full transition-all duration-75" style="height: 20%"></div>
+                <div class="v-bar w-2.5 bg-emerald-500 rounded-full transition-all duration-75" style="height: 20%"></div>
+                <div class="v-bar w-2.5 bg-emerald-500 rounded-full transition-all duration-75" style="height: 20%"></div>
+                <div class="v-bar w-2.5 bg-emerald-500 rounded-full transition-all duration-75" style="height: 20%"></div>
+                <div class="v-bar w-2.5 bg-emerald-500 rounded-full transition-all duration-75" style="height: 20%"></div>
+              </div>
+              <p id="live-transcript" class="text-xs text-emerald-900 font-medium text-center min-h-[1.25rem] px-2"></p>
+            </div>
+
+            <p id="mic-status" class="text-xs sm:text-sm text-center text-emerald-900/80 font-medium">
+              Ready! Take a deep breath and tap Start Recording when you are ready.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Score & Encouraging Feedback Card -->
+    <section id="result-card" class="hidden eye-card rounded-2xl shadow-md p-5 sm:p-7 space-y-5 border-2 border-emerald-400">
+      <div class="flex flex-col sm:flex-row items-center justify-between gap-4 pb-4 border-b" style="border-color: var(--eye-border);">
+        <div class="text-center sm:text-left space-y-1">
+          <div class="text-xs font-extrabold uppercase tracking-wider text-teal-800">
+            Your Performance Score
+          </div>
+          <div id="result-badge-title" class="text-xl sm:text-2xl font-extrabold text-emerald-950">
+            🌟 Stage Superstar!
+          </div>
+          <div id="result-stars" class="text-xl">⭐⭐⭐</div>
+        </div>
+
+        <!-- Score Out of 100 -->
+        <div class="flex items-baseline gap-1 bg-emerald-900 text-white px-6 py-3.5 rounded-2xl shadow-inner">
+          <span id="total-score-num" class="text-4xl sm:text-5xl font-black text-amber-300">92</span>
+          <span class="text-lg font-bold text-emerald-200">/ 100</span>
+        </div>
+      </div>
+
+      <!-- Encouraging Words & Coach Tip -->
+      <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-4 space-y-2">
+        <p id="encourage-en" class="text-sm sm:text-base font-bold text-emerald-950 leading-relaxed"></p>
+        <div id="coach-tip-box" class="pt-2 border-t border-emerald-200/80 text-xs sm:text-sm font-semibold text-teal-900"></div>
+      </div>
+
+      <!-- Heard Transcript (When available) -->
+      <div id="heard-box" class="hidden eye-soft rounded-xl px-4 py-2.5 text-xs sm:text-sm">
+        <span class="font-bold text-emerald-950">👂 What I heard: </span>
+        <span id="heard-text" class="italic text-emerald-900"></span>
+      </div>
+
+      <!-- Breakdown Bars -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <div class="eye-soft rounded-xl p-3.5 space-y-1.5">
+          <div class="flex justify-between text-xs font-bold">
+            <span>Clarity &amp; Words</span>
+            <span id="score-clarity-text">36 / 40</span>
+          </div>
+          <div class="w-full h-2.5 bg-emerald-950/10 rounded-full overflow-hidden">
+            <div id="bar-clarity" class="h-full bg-emerald-600 rounded-full transition-all duration-500" style="width: 90%"></div>
+          </div>
+        </div>
+
+        <div class="eye-soft rounded-xl p-3.5 space-y-1.5">
+          <div class="flex justify-between text-xs font-bold">
+            <span>Voice &amp; Confidence</span>
+            <span id="score-volume-text">28 / 30</span>
+          </div>
+          <div class="w-full h-2.5 bg-emerald-950/10 rounded-full overflow-hidden">
+            <div id="bar-volume" class="h-full bg-teal-600 rounded-full transition-all duration-500" style="width: 93%"></div>
+          </div>
+        </div>
+
+        <div class="eye-soft rounded-xl p-3.5 space-y-1.5">
+          <div class="flex justify-between text-xs font-bold">
+            <span>Pace &amp; Expression</span>
+            <span id="score-expr-text">28 / 30</span>
+          </div>
+          <div class="w-full h-2.5 bg-emerald-950/10 rounded-full overflow-hidden">
+            <div id="bar-expr" class="h-full bg-amber-500 rounded-full transition-all duration-500" style="width: 93%"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="flex flex-wrap items-center justify-center gap-3 pt-1">
+        <button onclick="app.playRecording()"
+          class="bg-teal-700 hover:bg-teal-800 text-white font-bold px-5 py-2.5 rounded-xl text-sm shadow-sm transition">
+          ▶️ Play My Voice
+        </button>
+        <button onclick="app.retryCurrent()"
+          class="eye-soft hover:bg-emerald-100 text-emerald-950 font-bold px-5 py-2.5 rounded-xl text-sm transition">
+          🔄 Try Again
+        </button>
+        <button onclick="app.pickRandomSentence()"
+          class="bg-emerald-700 hover:bg-emerald-800 text-white font-bold px-5 py-2.5 rounded-xl text-sm shadow-sm transition">
+          🎲 New Random Sentence
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Optional Teacher Custom Sentence Modal (100% English) -->
+  <div id="teacher-modal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="eye-card w-full max-w-xl rounded-2xl shadow-xl max-h-[90vh] flex flex-col overflow-hidden">
+      <div class="bg-emerald-900 text-white px-5 py-3.5 flex items-center justify-between">
+        <h3 class="font-bold text-base sm:text-lg">⚙️ Teacher Sentence Pool</h3>
+        <button onclick="app.closeTeacherModal()" class="text-emerald-200 hover:text-white text-xl font-bold px-2">&times;</button>
+      </div>
+
+      <div class="p-5 overflow-y-auto space-y-4 text-sm">
+        <p class="text-xs text-emerald-900/80">
+          Add your own simple Drama or Debate sentences to the random pool, or copy a link to share your custom sentences with students.
+        </p>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold mb-1">Category</label>
+            <select id="custom-cat" class="w-full rounded-lg border border-emerald-300 bg-white px-3 py-2 text-sm">
+              <option value="drama">🎭 Drama Stage</option>
+              <option value="debate">⚖️ Debate Arena</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold mb-1">Role Name</label>
+            <input id="custom-role" type="text" class="w-full rounded-lg border border-emerald-300 bg-white px-3 py-2 text-sm"
+              placeholder="e.g. Brave Explorer / First Speaker" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold mb-1">Simple Complete Sentence</label>
+          <input id="custom-sentence" type="text" class="w-full rounded-lg border border-emerald-300 bg-white px-3 py-2 text-sm"
+            placeholder="e.g. Every student should read for twenty minutes a day." />
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold mb-1">Stage Tip (Optional)</label>
+          <input id="custom-tip" type="text" class="w-full rounded-lg border border-emerald-300 bg-white px-3 py-2 text-sm"
+            placeholder="e.g. Speak clearly and stress 'twenty minutes'!" />
+        </div>
+
+        <div class="flex flex-wrap gap-2">
+          <button onclick="app.addCustomSentence()"
+            class="bg-emerald-700 hover:bg-emerald-800 text-white font-bold px-4 py-2 rounded-lg text-xs sm:text-sm transition">
+            ➕ Add to Pool
+          </button>
+          <button onclick="app.copyShareLink()"
+            class="bg-teal-700 hover:bg-teal-800 text-white font-bold px-4 py-2 rounded-lg text-xs sm:text-sm transition">
+            🔗 Copy Student Link
+          </button>
+          <button onclick="app.resetDefaultSentences()"
+            class="eye-soft hover:bg-rose-50 text-rose-800 font-bold px-4 py-2 rounded-lg text-xs sm:text-sm transition">
+            ↺ Clear Custom Pool
+          </button>
+        </div>
+
+        <p id="teacher-msg" class="text-xs font-bold text-teal-800 min-h-[1rem]"></p>
+        <div id="custom-list-wrap" class="space-y-2 pt-2 border-t" style="border-color: var(--eye-border);"></div>
+      </div>
+
+      <div class="px-5 py-3 bg-emerald-950/5 flex justify-end">
+        <button onclick="app.closeTeacherModal()"
+          class="bg-emerald-800 hover:bg-emerald-900 text-white font-bold px-5 py-2 rounded-lg text-sm">
+          Done
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 bg-emerald-950 text-white text-xs sm:text-sm font-semibold px-4 py-2.5 rounded-full shadow-lg"></div>
+
+  <script>
+    (function () {
+      const STORAGE_BEST = "p6_speakup_en_best_v2";
+      const STORAGE_CUSTOM = "p6_speakup_en_custom_v2";
+      const STORAGE_VOICE = "p6_speakup_en_voice_uri_v1";
+
+      // Known British Female voices across Chrome, Edge/Windows, and iPad/Mac Safari
+      const UK_FEMALE_VOICES = [
+        "google uk english female",
+        "microsoft sonia",
+        "microsoft libby",
+        "microsoft maisie",
+        "microsoft hazel",
+        "sonia",
+        "libby",
+        "maisie",
+        "hazel",
+        "martha",
+        "serena",
+        "kate",
+        "stephanie",
+        "shelley",
+        "sandy",
+        "flo"
+      ];
+
+      // Known Male voices so auto-selection avoids picking male UK voices like Daniel or Ryan
+      const KNOWN_MALE_VOICES = [
+        "google uk english male",
+        "daniel",
+        "arthur",
+        "oliver",
+        "george",
+        "ryan",
+        "thomas",
+        "alfie",
+        "elliot",
+        "ethan",
+        "noah",
+        "david",
+        "mark",
+        "guy",
+        "christopher",
+        "eric",
+        "fred",
+        "alex",
+        "aaron",
+        "rocko",
+        "reed",
+        "eddy",
+        "grandpa"
+      ];
+
+      // Simple, complete sentences tailored for Primary 6 students (8-10 words each)
+      const DEFAULT_POOL = [
+        {
+          id: "dr_1",
+          category: "drama",
+          role: "🕵️ Young Detective",
+          sentence: "Look closely behind that old wooden door right now!",
+          tip: "Sound mysterious and exciting, and stress 'wooden door'!"
+        },
+        {
+          id: "dr_2",
+          category: "drama",
+          role: "🤝 Caring Friend",
+          sentence: "Do not worry, we can solve this problem together.",
+          tip: "Speak warmly and smile when you say 'together'."
+        },
+        {
+          id: "dr_3",
+          category: "drama",
+          role: "🤩 Young Inventor",
+          sentence: "Hooray, our little silver robot can finally dance!",
+          tip: "Sound amazed and joyful from start to finish!"
+        },
+        {
+          id: "dr_4",
+          category: "drama",
+          role: "🧭 Brave Captain",
+          sentence: "Hold on tight everyone, the big storm is coming!",
+          tip: "Project your voice loudly and bravely like a leader!"
+        },
+        {
+          id: "dr_5",
+          category: "drama",
+          role: "🌟 Stage Host",
+          sentence: "Please give a big round of applause to our winners!",
+          tip: "Speak brightly and clearly to welcome the winners!"
+        },
+        {
+          id: "dr_6",
+          category: "drama",
+          role: "🗺️ Treasure Hunter",
+          sentence: "Follow me quietly, the secret treasure is just ahead.",
+          tip: "Pause briefly at the comma and sound adventurous!"
+        },
+        {
+          id: "db_1",
+          category: "debate",
+          role: "💡 Opening Speaker",
+          sentence: "I strongly believe that students need more outdoor playtime.",
+          tip: "Stress 'strongly believe' with a clear, confident voice."
+        },
+        {
+          id: "db_2",
+          category: "debate",
+          role: "📖 Second Speaker",
+          sentence: "In my opinion, reading printed books protects our eyes.",
+          tip: "Pause slightly after 'In my opinion' and speak clearly."
+        },
+        {
+          id: "db_3",
+          category: "debate",
+          role: "🛡️ Team Speaker",
+          sentence: "Group projects are great because they teach us teamwork.",
+          tip: "Speak steadily and pronounce 'teamwork' clearly at the end."
+        },
+        {
+          id: "db_4",
+          category: "debate",
+          role: "🌱 Green Speaker",
+          sentence: "Bringing our own water bottles helps reduce plastic waste.",
+          tip: "Say 'plastic waste' crisply and firmly!"
+        },
+        {
+          id: "db_5",
+          category: "debate",
+          role: "⚖️ Rebuttal Speaker",
+          sentence: "I politely disagree because every child needs enough sleep.",
+          tip: "Stay calm, polite, and confident when making your point!"
+        },
+        {
+          id: "db_6",
+          category: "debate",
+          role: "🏆 Closing Speaker",
+          sentence: "Daily exercise keeps both our bodies and minds healthy.",
+          tip: "Keep a smooth pace and finish strongly on 'healthy'!"
+        }
+      ];
+
+      const state = {
+        instOpen: true,
+        filter: "all",
+        currentItem: null,
+        customItems: [],
+        bestScore: 0,
+        selectedVoiceURI: localStorage.getItem(STORAGE_VOICE) || "",
+        isRecording: false,
+        recordingStartMs: 0,
+        timerInterval: null,
+        meterInterval: null,
+        mediaStream: null,
+        mediaRecorder: null,
+        audioChunks: [],
+        recordedAudioUrl: null,
+        playbackAudioEl: null,
+        audioCtx: null,
+        analyser: null,
+        rmsSamples: [],
+        recognition: null,
+        finalTranscript: "",
+        interimTranscript: "",
+        wordStatuses: null,
+        sfxUnlocked: false,
+        sfxPlayer: null,
+        wavUrls: {}
+      };
+
+      function escapeHtml(str = "") {
+        return String(str).replace(/[&<>"']/g, m => ({
+          "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+        }[m]));
+      }
+
+      function encodeUtf8Base64(str) {
+        return btoa(encodeURIComponent(str).replace(/%([0-9A-F]{2})/g, (_, p1) => String.fromCharCode(parseInt(p1, 16))));
+      }
+
+      function decodeUtf8Base64(b64) {
+        return decodeURIComponent(Array.prototype.map.call(atob(b64), c => "%" + ("00" + c.charCodeAt(0).toString(16)).slice(-2)).join(""));
+      }
+
+      // Inline PCM WAV sound effects for reliable iPad & desktop playback
+      function buildWavDataUrl(notes, sampleRate = 22050) {
+        const totalSec = Math.max(...notes.map(n => n.startSec + n.durSec)) + 0.05;
+        const numSamples = Math.floor(sampleRate * totalSec);
+        const buffer = new ArrayBuffer(44 + numSamples * 2);
+        const view = new DataView(buffer);
+        const writeStr = (off, s) => { for (let i = 0; i < s.length; i++) view.setUint8(off + i, s.charCodeAt(i)); };
+
+        writeStr(0, "RIFF");
+        view.setUint32(4, 36 + numSamples * 2, true);
+        writeStr(8, "WAVE");
+        writeStr(12, "fmt ");
+        view.setUint32(16, 16, true);
+        view.setUint16(20, 1, true);
+        view.setUint16(22, 1, true);
+        view.setUint32(24, sampleRate, true);
+        view.setUint32(28, sampleRate * 2, true);
+        view.setUint16(32, 2, true);
+        view.setUint16(34, 16, true);
+        writeStr(36, "data");
+        view.setUint32(40, numSamples * 2, true);
+
+        for (let i = 0; i < numSamples; i++) {
+          const tSec = i / sampleRate;
+          let sample = 0;
+          for (const n of notes) {
+            if (tSec >= n.startSec && tSec <= n.startSec + n.durSec) {
+              const local = tSec - n.startSec;
+              const env = Math.min(1, local / 0.01) * Math.max(0, 1 - local / n.durSec);
+              const phase = 2 * Math.PI * n.freq * local;
+              sample += Math.sin(phase) * env * (n.vol || 0.35);
+            }
+          }
+          const clamped = Math.max(-1, Math.min(1, sample));
+          view.setInt16(44 + i * 2, clamped * 0x7fff, true);
+        }
+        const bytes = new Uint8Array(buffer);
+        let binary = "";
+        for (let i = 0; i < bytes.length; i++) binary += String.fromCharCode(bytes[i]);
+        return "data:audio/wav;base64," + btoa(binary);
+      }
+
+      function initAudioAssets() {
+        state.wavUrls.start = buildWavDataUrl([
+          { freq: 523.25, startSec: 0, durSec: 0.09, vol: 0.3 },
+          { freq: 659.25, startSec: 0.08, durSec: 0.12, vol: 0.32 }
+        ]);
+        state.wavUrls.super = buildWavDataUrl([
+          { freq: 523.25, startSec: 0, durSec: 0.12, vol: 0.35 },
+          { freq: 659.25, startSec: 0.11, durSec: 0.12, vol: 0.35 },
+          { freq: 783.99, startSec: 0.22, durSec: 0.14, vol: 0.35 },
+          { freq: 1046.5, startSec: 0.35, durSec: 0.32, vol: 0.4 }
+        ]);
+        state.wavUrls.good = buildWavDataUrl([
+          { freq: 440, startSec: 0, durSec: 0.13, vol: 0.32 },
+          { freq: 554.37, startSec: 0.12, durSec: 0.15, vol: 0.32 },
+          { freq: 659.25, startSec: 0.25, durSec: 0.25, vol: 0.36 }
+        ]);
+        state.sfxPlayer = new Audio();
+        state.sfxPlayer.playsInline = true;
+      }
+
+      function unlockSfx() {
+        if (state.sfxUnlocked || !state.sfxPlayer) return;
+        state.sfxUnlocked = true;
+        state.sfxPlayer.src = state.wavUrls.start;
+        state.sfxPlayer.muted = true;
+        state.sfxPlayer.play().then(() => {
+          state.sfxPlayer.pause();
+          state.sfxPlayer.currentTime = 0;
+          state.sfxPlayer.muted = false;
+        }).catch(() => {
+          state.sfxPlayer.muted = false;
+        });
+      }
+
+      function playSfx(name) {
+        if (!state.sfxPlayer || !state.wavUrls[name]) return;
+        try {
+          state.sfxPlayer.pause();
+          state.sfxPlayer.src = state.wavUrls[name];
+          state.sfxPlayer.currentTime = 0;
+          state.sfxPlayer.muted = false;
+          state.sfxPlayer.play().catch(() => {});
+        } catch (_) {}
+      }
+
+      function showToast(msg) {
+        const el = document.getElementById("toast");
+        el.textContent = msg;
+        el.classList.remove("hidden");
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(() => el.classList.add("hidden"), 2200);
+      }
+
+      // Rank voices so British Female (en-GB) is always top priority
+      function isBritishVoice(v) {
+        return /^en[-_]gb/i.test(v.lang || "") ||
+          /\b(uk|british|great britain|united kingdom)\b/i.test(v.name || "");
+      }
+
+      function scoreVoiceForBritishFemale(v) {
+        if (!v || !/^en/i.test(v.lang || "")) return -1;
+        const lower = (v.name || "").toLowerCase();
+        const isUK = isBritishVoice(v);
+        const isMale = KNOWN_MALE_VOICES.some(m => lower.includes(m)) || /\bmale\b/i.test(lower);
+        const ukFemaleIdx = UK_FEMALE_VOICES.findIndex(f => lower.includes(f));
+        const hasFemaleWord = /\bfemale\b/i.test(lower);
+
+        if (isUK && !isMale && (ukFemaleIdx !== -1 || hasFemaleWord)) {
+          return 1000 - (ukFemaleIdx !== -1 ? ukFemaleIdx * 10 : 200);
+        }
+        if (isUK && !isMale) {
+          return 750;
+        }
+        if (isUK && isMale) {
+          return 400;
+        }
+        if (!isMale && (hasFemaleWord || /karen|catherine|moira|tessa|samantha|aria|jenny|zira/i.test(lower))) {
+          return 250;
+        }
+        return 100;
+      }
+
+      function getRankedEnglishVoices() {
+        if (!window.speechSynthesis) return [];
+        const raw = window.speechSynthesis.getVoices() || [];
+        return raw
+          .filter(v => /^en/i.test(v.lang || ""))
+          .map(v => ({ voice: v, score: scoreVoiceForBritishFemale(v) }))
+          .sort((a, b) => b.score - a.score);
+      }
+
+      function populateVoiceSelect() {
+        const selectEl = document.getElementById("voice-select");
+        if (!selectEl) return;
+
+        const ranked = getRankedEnglishVoices();
+        if (!ranked.length) return;
+
+        selectEl.innerHTML = "";
+        ranked.forEach(({ voice, score }) => {
+          const opt = document.createElement("option");
+          opt.value = voice.voiceURI;
+          const isUK = isBritishVoice(voice);
+          const tag = score >= 750 ? "🇬🇧 UK Female · " : isUK ? "🇬🇧 UK · " : "🌐 ";
+          opt.textContent = `${tag}${voice.name}`;
+          selectEl.appendChild(opt);
+        });
+
+        // Use saved choice if present on this device; otherwise auto-pick #1 British Female voice
+        const hasSaved = state.selectedVoiceURI &&
+          ranked.some(r => r.voice.voiceURI === state.selectedVoiceURI);
+
+        if (hasSaved) {
+          selectEl.value = state.selectedVoiceURI;
+        } else {
+          state.selectedVoiceURI = ranked[0].voice.voiceURI;
+          selectEl.value = state.selectedVoiceURI;
+        }
+      }
+
+      function getSelectedVoiceObject() {
+        const ranked = getRankedEnglishVoices();
+        if (!ranked.length) return null;
+        if (state.selectedVoiceURI) {
+          const match = ranked.find(r => r.voice.voiceURI === state.selectedVoiceURI);
+          if (match) return match;
+        }
+        return ranked[0];
+      }
+
+      function speakText(text, rate = 0.92) {
+        if (!window.speechSynthesis) {
+          showToast("Audio demo is not supported on this browser.");
+          return;
+        }
+        if (state.isRecording) return;
+        window.speechSynthesis.cancel();
+
+        const utter = new SpeechSynthesisUtterance(text);
+        const chosen = getSelectedVoiceObject();
+        if (chosen && chosen.voice) {
+          utter.voice = chosen.voice;
+          utter.lang = chosen.voice.lang || "en-GB";
+          utter.pitch = 1.0;
+        } else {
+          utter.lang = "en-GB";
+          utter.pitch = 1.05;
+        }
+        utter.rate = rate;
+        window.speechSynthesis.speak(utter);
+      }
+
+      function getFilteredPool() {
+        const base = state.customItems.length > 0
+          ? [...DEFAULT_POOL, ...state.customItems]
+          : DEFAULT_POOL;
+        if (state.filter === "drama") return base.filter(x => x.category === "drama");
+        if (state.filter === "debate") return base.filter(x => x.category === "debate");
+        return base;
+      }
+
+      function chooseRandomItem() {
+        const pool = getFilteredPool();
+        if (!pool.length) return DEFAULT_POOL[0];
+        if (pool.length === 1) return pool[0];
+        const currentId = state.currentItem ? state.currentItem.id : null;
+        const candidates = pool.filter(x => x.id !== currentId);
+        const pickFrom = candidates.length ? candidates : pool;
+        return pickFrom[Math.floor(Math.random() * pickFrom.length)];
+      }
+
+      function updateBestBadge() {
+        document.getElementById("best-score-badge").textContent =
+          state.bestScore > 0 ? `${state.bestScore} / 100` : "--";
+      }
+
+      function renderFilterButtons() {
+        const ids = ["all", "drama", "debate"];
+        ids.forEach(key => {
+          const btn = document.getElementById("filter-" + key);
+          if (state.filter === key) {
+            btn.className = "py-2 px-3 rounded-lg font-bold text-xs sm:text-sm transition shadow-sm bg-emerald-800 text-white";
+          } else {
+            btn.className = "py-2 px-3 rounded-lg font-bold text-xs sm:text-sm transition text-emerald-950 hover:bg-white/50";
+          }
+        });
+      }
+
+      function renderStage() {
+        if (!state.currentItem) {
+          state.currentItem = chooseRandomItem();
+        }
+        const item = state.currentItem;
+        renderFilterButtons();
+
+        const stagePill = document.getElementById("stage-type-pill");
+        if (item.category === "debate") {
+          stagePill.textContent = "⚖️ Debate Arena";
+          stagePill.className = "bg-teal-700 text-teal-50 text-xs font-extrabold px-2.5 py-1 rounded-full uppercase tracking-wide";
+        } else {
+          stagePill.textContent = "🎭 Drama Stage";
+          stagePill.className = "bg-emerald-700 text-emerald-50 text-xs font-extrabold px-2.5 py-1 rounded-full uppercase tracking-wide";
+        }
+
+        document.getElementById("role-badge").textContent = item.role;
+        document.getElementById("delivery-tip").textContent = item.tip || "Speak loudly, clearly, and with confidence!";
+
+        const rawWords = item.sentence.trim().split(/\s+/);
+        const container = document.getElementById("sentence-container");
+        container.innerHTML = rawWords.map((w, idx) => {
+          const cleanWord = w.replace(/[^a-zA-Z0-9']/g, "");
+          let colorCls = "bg-white hover:bg-emerald-50 text-emerald-950 border border-emerald-200 shadow-2xs";
+          if (state.wordStatuses && state.wordStatuses[idx] === "good") {
+            colorCls = "bg-emerald-100 text-emerald-950 border-2 border-emerald-500";
+          } else if (state.wordStatuses && state.wordStatuses[idx] === "practice") {
+            colorCls = "bg-amber-100 text-amber-950 border-2 border-amber-400";
+          }
+          return `<button type="button" onclick="app.speakWord('${escapeHtml(cleanWord)}')"
+            class="word-chip px-3 py-1.5 rounded-xl text-2xl sm:text-3xl font-extrabold tracking-tight ${colorCls}">
+            ${escapeHtml(w)}
+          </button>`;
+        }).join("");
+
+        const legendEl = document.getElementById("word-legend");
+        if (state.wordStatuses) {
+          legendEl.classList.remove("hidden");
+          legendEl.classList.add("flex");
+        } else {
+          legendEl.classList.add("hidden");
+          legendEl.classList.remove("flex");
+        }
+      }
+
+      // Word Matching & Syllable Estimation
+      const EXPAND_MAP = {
+        "don't": ["do", "not"],
+        "can't": ["cannot"],
+        "won't": ["will", "not"],
+        "it's": ["it", "is"],
+        "we're": ["we", "are"],
+        "i'm": ["i", "am"],
+        "that's": ["that", "is"],
+        "there's": ["there", "is"],
+        "let's": ["let", "us"]
+      };
+
+      function normalizeTokens(str) {
+        const rough = String(str || "")
+          .toLowerCase()
+          .replace(/[’‘]/g, "'")
+          .replace(/[^a-z0-9'\s]/g, " ")
+          .trim()
+          .split(/\s+/)
+          .filter(Boolean);
+        const out = [];
+        for (const tok of rough) {
+          if (EXPAND_MAP[tok]) out.push(...EXPAND_MAP[tok]);
+          else out.push(tok.replace(/^'+|'+$/g, ""));
+        }
+        return out.filter(Boolean);
+      }
+
+      function editDistance(a, b) {
+        const dp = Array.from({ length: a.length + 1 }, () => new Array(b.length + 1).fill(0));
+        for (let i = 0; i <= a.length; i++) dp[i][0] = i;
+        for (let j = 0; j <= b.length; j++) dp[0][j] = j;
+        for (let i = 1; i <= a.length; i++) {
+          for (let j = 1; j <= b.length; j++) {
+            const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+            dp[i][j] = Math.min(dp[i - 1][j] + 1, dp[i][j - 1] + 1, dp[i - 1][j - 1] + cost);
+          }
+        }
+        return dp[a.length][b.length];
+      }
+
+      function wordsMatch(targetW, spokenW) {
+        if (!targetW || !spokenW) return false;
+        if (targetW === spokenW) return true;
+        if ((targetW === "cannot" && spokenW === "can") || (targetW === "can" && spokenW === "cannot")) return false;
+        const maxLen = Math.max(targetW.length, spokenW.length);
+        if (maxLen <= 3) return targetW === spokenW;
+        const dist = editDistance(targetW, spokenW);
+        return (1 - dist / maxLen) >= 0.74;
+      }
+
+      function countSyllablesInSentence(sentence) {
+        const words = normalizeTokens(sentence);
+        let total = 0;
+        for (const w of words) {
+          const cleaned = w.replace(/(?:[^laeiouy]es|ed|[^laeiouy]e)$/, "").replace(/^y/, "");
+          const m = cleaned.match(/[aeiouy]{1,2}/g);
+          total += m ? Math.max(1, m.length) : 1;
+        }
+        return Math.max(4, total);
+      }
+
+      function isIOSDevice() {
+        return /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+          (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+      }
+
+      // Start Voice Recording
+      async function startRecording() {
+        unlockSfx();
+        if (window.speechSynthesis) window.speechSynthesis.cancel();
+        if (state.playbackAudioEl) state.playbackAudioEl.pause();
+
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          document.getElementById("mic-status").textContent =
+            "⚠️ Microphone access requires opening this page via https:// (such as GitHub Pages).";
+          return;
+        }
+
+        try {
+          const stream = await navigator.mediaDevices.getUserMedia({
+            audio: {
+              echoCancellation: true,
+              noiseSuppression: true,
+              autoGainControl: true
+            }
+          });
+
+          state.mediaStream = stream;
+          state.rmsSamples = [];
+          state.audioChunks = [];
+          state.finalTranscript = "";
+          state.interimTranscript = "";
+          state.wordStatuses = null;
+          document.getElementById("result-card").classList.add("hidden");
+          renderStage();
+
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          state.audioCtx = new AudioCtx();
+          if (state.audioCtx.state === "suspended") {
+            await state.audioCtx.resume();
+          }
+          const source = state.audioCtx.createMediaStreamSource(stream);
+          state.analyser = state.audioCtx.createAnalyser();
+          state.analyser.fftSize = 512;
+          source.connect(state.analyser);
+
+          let recOptions = {};
+          if (typeof MediaRecorder !== "undefined" && MediaRecorder.isTypeSupported) {
+            if (MediaRecorder.isTypeSupported("audio/webm;codecs=opus")) {
+              recOptions = { mimeType: "audio/webm;codecs=opus" };
+            } else if (MediaRecorder.isTypeSupported("audio/mp4")) {
+              recOptions = { mimeType: "audio/mp4" };
+            }
+          }
+          state.mediaRecorder = new MediaRecorder(stream, recOptions);
+          state.mediaRecorder.ondataavailable = (e) => {
+            if (e.data && e.data.size > 0) state.audioChunks.push(e.data);
+          };
+          state.mediaRecorder.start(150);
+
+          const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+          if (SpeechRec && !isIOSDevice()) {
+            try {
+              const rec = new SpeechRec();
+              rec.lang = "en-GB";
+              rec.continuous = true;
+              rec.interimResults = true;
+              rec.onresult = (event) => {
+                let finalStr = "";
+                let interimStr = "";
+                for (let i = 0; i < event.results.length; i++) {
+                  const piece = event.results[i][0].transcript;
+                  if (event.results[i].isFinal) finalStr += piece + " ";
+                  else interimStr += piece;
+                }
+                state.finalTranscript = finalStr.trim();
+                state.interimTranscript = interimStr.trim();
+                const combined = (state.finalTranscript + " " + state.interimTranscript).trim();
+                if (combined) {
+                  document.getElementById("live-transcript").textContent = `💬 "${combined}"`;
+                }
+              };
+              rec.onerror = () => {};
+              rec.start();
+              state.recognition = rec;
+            } catch (_) {
+              state.recognition = null;
+            }
+          } else {
+            state.recognition = null;
+          }
+
+          state.isRecording = true;
+          state.recordingStartMs = Date.now();
+          playSfx("start");
+
+          const btn = document.getElementById("record-btn");
+          btn.className = "w-full py-4 px-6 rounded-2xl font-extrabold text-lg sm:text-xl text-white bg-rose-600 hover:bg-rose-700 recording-pulse shadow-lg transition flex items-center justify-center gap-2.5";
+          document.getElementById("record-btn-icon").textContent = "⏹️";
+          document.getElementById("record-btn-label").textContent = "Stop & Score";
+          const timerEl = document.getElementById("record-timer");
+          timerEl.textContent = "00:00";
+          timerEl.classList.remove("hidden");
+
+          const meterWrap = document.getElementById("meter-wrap");
+          meterWrap.classList.remove("hidden");
+          meterWrap.classList.add("flex");
+          document.getElementById("live-transcript").textContent = "";
+          document.getElementById("mic-status").textContent =
+            "🎙️ Recording now... Read the whole sentence loudly and clearly!";
+
+          const dataArray = new Uint8Array(state.analyser.fftSize);
+          const bars = document.querySelectorAll("#volume-bars .v-bar");
+          state.meterInterval = setInterval(() => {
+            if (!state.analyser || !state.isRecording) return;
+            state.analyser.getByteTimeDomainData(dataArray);
+            let sumSq = 0;
+            for (let i = 0; i < dataArray.length; i++) {
+              const norm = (dataArray[i] - 128) / 128;
+              sumSq += norm * norm;
+            }
+            const rms = Math.sqrt(sumSq / dataArray.length);
+            state.rmsSamples.push(rms);
+
+            const level = Math.min(1, rms * 5.5);
+            bars.forEach((bar, idx) => {
+              const wave = Math.sin(Date.now() / 90 + idx * 0.7) * 0.18 + 0.82;
+              const h = Math.max(16, Math.round(level * wave * 100));
+              bar.style.height = `${Math.min(100, h)}%`;
+              bar.className = `v-bar w-2.5 rounded-full transition-all duration-75 ${
+                level > 0.22 ? "bg-emerald-500" : "bg-amber-400"
+              }`;
+            });
+          }, 50);
+
+          state.timerInterval = setInterval(() => {
+            const sec = Math.floor((Date.now() - state.recordingStartMs) / 1000);
+            const mm = String(Math.floor(sec / 60)).padStart(2, "0");
+            const ss = String(sec % 60).padStart(2, "0");
+            timerEl.textContent = `${mm}:${ss}`;
+            if (sec >= 18) {
+              stopRecordingAndAnalyze();
+            }
+          }, 250);
+
+        } catch (_) {
+          document.getElementById("mic-status").textContent =
+            "⚠️ Please tap 'Allow' so your browser can use the microphone!";
+        }
+      }
+
+      function stopRecordingAndAnalyze() {
+        if (!state.isRecording) return;
+        state.isRecording = false;
+        clearInterval(state.timerInterval);
+        clearInterval(state.meterInterval);
+
+        document.getElementById("mic-status").textContent =
+          "✨ Analyzing your performance...";
+
+        const btn = document.getElementById("record-btn");
+        btn.className = "w-full py-4 px-6 rounded-2xl font-extrabold text-lg sm:text-xl text-white bg-emerald-700 hover:bg-emerald-800 active:scale-95 shadow-lg transition flex items-center justify-center gap-2.5";
+        document.getElementById("record-btn-icon").textContent = "🎙️";
+        document.getElementById("record-btn-label").textContent = "Start Recording";
+        document.getElementById("record-timer").classList.add("hidden");
+        document.getElementById("meter-wrap").classList.add("hidden");
+        document.getElementById("meter-wrap").classList.remove("flex");
+
+        if (state.recognition) {
+          try { state.recognition.stop(); } catch (_) {}
+        }
+
+        const finishUp = () => {
+          if (state.mediaStream) {
+            state.mediaStream.getTracks().forEach(track => track.stop());
+            state.mediaStream = null;
+          }
+          if (state.audioCtx) {
+            state.audioCtx.close().catch(() => {});
+            state.audioCtx = null;
+          }
+
+          if (state.audioChunks.length > 0) {
+            if (state.recordedAudioUrl) URL.revokeObjectURL(state.recordedAudioUrl);
+            const mime = (state.mediaRecorder && state.mediaRecorder.mimeType) || "audio/mp4";
+            const blob = new Blob(state.audioChunks, { type: mime });
+            state.recordedAudioUrl = URL.createObjectURL(blob);
+          }
+
+          setTimeout(() => {
+            evaluatePerformance();
+          }, 300);
+        };
+
+        if (state.mediaRecorder && state.mediaRecorder.state !== "inactive") {
+          state.mediaRecorder.onstop = finishUp;
+          try { state.mediaRecorder.stop(); } catch (_) { finishUp(); }
+        } else {
+          finishUp();
+        }
+      }
+
+      function evaluatePerformance() {
+        const item = state.currentItem;
+        const samples = state.rmsSamples || [];
+        const voiceThreshold = 0.016;
+
+        const voicedIndices = [];
+        for (let i = 0; i < samples.length; i++) {
+          if (samples[i] >= voiceThreshold) voicedIndices.push(i);
+        }
+
+        const voicedSec = voicedIndices.length * 0.05;
+        const transcript = (state.finalTranscript + " " + state.interimTranscript).trim();
+        const spokenTokens = normalizeTokens(transcript);
+
+        if (voicedSec < 0.35 && spokenTokens.length === 0) {
+          document.getElementById("mic-status").textContent =
+            "🎙️ Oops! I could not hear your voice clearly. Please speak louder and try again!";
+          return;
+        }
+
+        const firstIdx = voicedIndices.length ? voicedIndices[0] : 0;
+        const lastIdx = voicedIndices.length ? voicedIndices[voicedIndices.length - 1] : samples.length - 1;
+        const speechSpanSec = Math.max(0.4, (lastIdx - firstIdx + 1) * 0.05);
+
+        const voicedValues = voicedIndices.map(i => samples[i]);
+        const avgRms = voicedValues.length
+          ? voicedValues.reduce((a, b) => a + b, 0) / voicedValues.length
+          : 0.025;
+
+        let varianceSum = 0;
+        for (const v of voicedValues) varianceSum += (v - avgRms) * (v - avgRms);
+        const rmsStd = voicedValues.length ? Math.sqrt(varianceSum / voicedValues.length) : 0.01;
+
+        let pauseCount = 0;
+        let silentRun = 0;
+        for (let i = firstIdx; i <= lastIdx; i++) {
+          if (samples[i] < voiceThreshold) {
+            silentRun++;
+          } else {
+            if (silentRun >= 13) pauseCount++;
+            silentRun = 0;
+          }
+        }
+
+        // 1. Clarity & Words (Max 40)
+        const rawDisplayWords = item.sentence.trim().split(/\s+/);
+        let clarityScore = 0;
+        let missedWords = false;
+
+        if (spokenTokens.length > 0) {
+          const pool = [...spokenTokens];
+          const statuses = [];
+          let matchedWords = 0;
+
+          rawDisplayWords.forEach(rawW => {
+            const subTokens = normalizeTokens(rawW);
+            if (!subTokens.length) {
+              statuses.push("good");
+              matchedWords++;
+              return;
+            }
+            let allSubMatched = true;
+            for (const st of subTokens) {
+              const foundIdx = pool.findIndex(sp => wordsMatch(st, sp));
+              if (foundIdx !== -1) {
+                pool.splice(foundIdx, 1);
+              } else {
+                allSubMatched = false;
+              }
+            }
+            if (allSubMatched) {
+              statuses.push("good");
+              matchedWords++;
+            } else {
+              statuses.push("practice");
+              missedWords = true;
+            }
+          });
+
+          state.wordStatuses = statuses;
+          const ratio = matchedWords / rawDisplayWords.length;
+          clarityScore = Math.min(40, Math.round(ratio * 38 + (ratio >= 0.5 ? 3 : 1)));
+        } else {
+          state.wordStatuses = null;
+          const syllables = countSyllablesInSentence(item.sentence);
+          const expectedVoiced = syllables * 0.21;
+          const expectedSpan = syllables * 0.34;
+          const completenessRatio = Math.min(1.08, (voicedSec / expectedVoiced) * 0.65 + (speechSpanSec / expectedSpan) * 0.35);
+          if (completenessRatio >= 0.82) {
+            clarityScore = Math.min(39, Math.round(33 + (completenessRatio - 0.82) * 22));
+          } else {
+            clarityScore = Math.max(10, Math.round(completenessRatio * 39));
+            missedWords = true;
+          }
+        }
+
+        // 2. Voice & Confidence (Max 30)
+        let volumeScore = 0;
+        if (avgRms >= 0.048) {
+          volumeScore = Math.min(30, Math.round(27 + Math.min(3, (avgRms - 0.048) * 35)));
+        } else if (avgRms >= 0.025) {
+          volumeScore = Math.round(19 + ((avgRms - 0.025) / 0.023) * 8);
+        } else {
+          volumeScore = Math.max(12, Math.round((avgRms / 0.025) * 18));
+        }
+
+        // 3. Pace & Expression (Max 30)
+        const wordCount = rawDisplayWords.length;
+        const idealSpan = wordCount * 0.45;
+        const paceRatio = speechSpanSec / idealSpan;
+
+        let pacePart = 18;
+        if (paceRatio < 0.55) {
+          pacePart = Math.max(7, Math.round(paceRatio * 26));
+        } else if (paceRatio > 1.85) {
+          pacePart = Math.max(9, Math.round(18 - (paceRatio - 1.85) * 7));
+        } else if (paceRatio >= 0.72 && paceRatio <= 1.45) {
+          pacePart = 18;
+        } else {
+          pacePart = 15;
+        }
+        pacePart = Math.max(6, pacePart - Math.min(5, pauseCount * 2));
+
+        const dynamicRatio = rmsStd / Math.max(0.015, avgRms);
+        let exprPart = 8;
+        if (dynamicRatio >= 0.38) exprPart = 12;
+        else if (dynamicRatio >= 0.26) exprPart = 10;
+        else if (dynamicRatio >= 0.18) exprPart = 9;
+        else exprPart = 7;
+
+        const exprScore = Math.min(30, pacePart + exprPart);
+        const totalScore = Math.min(100, Math.max(15, clarityScore + volumeScore + exprScore));
+
+        if (totalScore > state.bestScore) {
+          state.bestScore = totalScore;
+          try { localStorage.setItem(STORAGE_BEST, String(totalScore)); } catch (_) {}
+          updateBestBadge();
+        }
+
+        renderStage();
+        playSfx(totalScore >= 80 ? "super" : "good");
+
+        displayScoreResult({
+          item,
+          totalScore,
+          clarityScore,
+          volumeScore,
+          exprScore,
+          transcript,
+          missedWords,
+          paceRatio,
+          avgRms
+        });
+      }
+
+      function displayScoreResult(res) {
+        const { item, totalScore, clarityScore, volumeScore, exprScore, transcript, missedWords, paceRatio, avgRms } = res;
+        const isDrama = item.category === "drama";
+
+        let badgeTitle = "";
+        let stars = "";
+        let encourageMsg = "";
+
+        if (totalScore >= 90) {
+          badgeTitle = isDrama ? "🌟 Stage Superstar!" : "🏆 Star Debater!";
+          stars = "⭐⭐⭐";
+          encourageMsg = isDrama
+            ? "Bravo! You sounded just like a real stage actor! Your voice was loud, clear, and full of wonderful expression. Keep shining!"
+            : "Outstanding job! You spoke with strong confidence and clear rhythm. The debate judges are truly impressed by you!";
+        } else if (totalScore >= 75) {
+          badgeTitle = isDrama ? "👏 Great Performer!" : "👏 Confident Speaker!";
+          stars = "⭐⭐";
+          encourageMsg = "Awesome work! Your sentence was clear and easy to understand. Put a little extra energy into the key words to reach 90+!";
+        } else if (totalScore >= 60) {
+          badgeTitle = "👍 Good Effort!";
+          stars = "⭐";
+          encourageMsg = "Well done! You are becoming a stronger speaker! Listen to your own voice below, check the coach tip, and try again!";
+        } else {
+          badgeTitle = "💪 Brave Try! Keep Going!";
+          stars = "🌱";
+          encourageMsg = "Great courage! Every star actor and debater improves with practice. Tap 'Listen Demo', take a deep breath, and speak loudly—you can do it!";
+        }
+
+        let coachTip = "";
+        if (avgRms < 0.028) {
+          coachTip = "📢 Coach Tip: Lift your chin and speak louder so everyone at the back of the classroom can hear you!";
+        } else if (missedWords && state.wordStatuses) {
+          coachTip = "🔤 Coach Tip: Tap the yellow words in the sentence above to practice their pronunciation, then try again!";
+        } else if (clarityScore < 30) {
+          coachTip = "📖 Coach Tip: Remember to read every single word clearly right to the end of the sentence!";
+        } else if (paceRatio < 0.65) {
+          coachTip = "⏱️ Coach Tip: Slow down slightly so every word sounds crisp and powerful!";
+        } else if (paceRatio > 1.65) {
+          coachTip = "🎵 Coach Tip: Try linking your words smoothly so the sentence flows naturally!";
+        } else {
+          coachTip = "✨ Coach Tip: Fantastic balance! Try stressing the most important word even more like a pro!";
+        }
+
+        document.getElementById("result-badge-title").textContent = badgeTitle;
+        document.getElementById("result-stars").textContent = stars;
+        document.getElementById("total-score-num").textContent = String(totalScore);
+        document.getElementById("encourage-en").textContent = encourageMsg;
+        document.getElementById("coach-tip-box").textContent = coachTip;
+
+        const heardBox = document.getElementById("heard-box");
+        if (transcript) {
+          document.getElementById("heard-text").textContent = `"${transcript}"`;
+          heardBox.classList.remove("hidden");
+        } else {
+          heardBox.classList.add("hidden");
+        }
+
+        document.getElementById("score-clarity-text").textContent = `${clarityScore} / 40`;
+        document.getElementById("bar-clarity").style.width = `${Math.round((clarityScore / 40) * 100)}%`;
+
+        document.getElementById("score-volume-text").textContent = `${volumeScore} / 30`;
+        document.getElementById("bar-volume").style.width = `${Math.round((volumeScore / 30) * 100)}%`;
+
+        document.getElementById("score-expr-text").textContent = `${exprScore} / 30`;
+        document.getElementById("bar-expr").style.width = `${Math.round((exprScore / 30) * 100)}%`;
+
+        document.getElementById("mic-status").textContent =
+          "✅ Score ready! Play your voice below, try again, or pick a new random sentence!";
+
+        const resultCard = document.getElementById("result-card");
+        resultCard.classList.remove("hidden");
+        resultCard.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }
+
+      // Load Saved Data & Optional Shared Sentences
+      function loadSavedData() {
+        try {
+          const savedBest = parseInt(localStorage.getItem(STORAGE_BEST) || "0", 10);
+          if (!isNaN(savedBest) && savedBest > 0) state.bestScore = savedBest;
+        } catch (_) {}
+
+        try {
+          const savedCustom = JSON.parse(localStorage.getItem(STORAGE_CUSTOM) || "[]");
+          if (Array.isArray(savedCustom)) state.customItems = savedCustom;
+        } catch (_) {}
+
+        try {
+          const params = new URLSearchParams(window.location.search);
+          const shared = params.get("custom");
+          if (shared) {
+            const parsed = JSON.parse(decodeUtf8Base64(shared));
+            if (Array.isArray(parsed) && parsed.length > 0) {
+              const existingIds = new Set(state.customItems.map(x => x.id));
+              parsed.forEach(item => {
+                if (item && item.sentence && !existingIds.has(item.id)) {
+                  state.customItems.push({
+                    id: String(item.id || "cu_" + Date.now()),
+                    category: item.category === "debate" ? "debate" : "drama",
+                    role: String(item.role || "🌟 Class Speaker"),
+                    sentence: String(item.sentence).trim(),
+                    tip: String(item.tip || "Speak loudly and clearly!")
+                  });
+                }
+              });
+              localStorage.setItem(STORAGE_CUSTOM, JSON.stringify(state.customItems));
+            }
+          }
+        } catch (_) {}
+      }
+
+      function renderCustomListInModal() {
+        const wrap = document.getElementById("custom-list-wrap");
+        if (!state.customItems.length) {
+          wrap.innerHTML = `<p class="text-xs text-emerald-800/70">No custom sentences added yet (using built-in P6 Drama &amp; Debate pool).</p>`;
+          return;
+        }
+        wrap.innerHTML = state.customItems.map(item => `
+          <div class="eye-soft rounded-xl p-2.5 flex items-center justify-between gap-2 text-xs">
+            <div>
+              <span class="font-bold text-emerald-900">[${item.category === "drama" ? "🎭 Drama" : "⚖️ Debate"}] ${escapeHtml(item.role)}:</span>
+              <span class="text-emerald-950"> ${escapeHtml(item.sentence)}</span>
+            </div>
+            <button onclick="app.deleteCustomSentence('${escapeHtml(item.id)}')"
+              class="text-rose-700 hover:text-rose-900 font-bold px-2 py-1 shrink-0">✕</button>
+          </div>
+        `).join("");
+      }
+
+      // Public App Controller
+      window.app = {
+        toggleInstructions() {
+          state.instOpen = !state.instOpen;
+          document.getElementById("inst-body").classList.toggle("hidden", !state.instOpen);
+          document.getElementById("inst-toggle-btn").textContent = state.instOpen ? "Hide" : "Show";
+        },
+
+        onVoiceChange(voiceURI) {
+          state.selectedVoiceURI = voiceURI || "";
+          try { localStorage.setItem(STORAGE_VOICE, state.selectedVoiceURI); } catch (_) {}
+          showToast("🇬🇧 Demo voice updated!");
+        },
+
+        setFilter(mode) {
+          if (state.isRecording) stopRecordingAndAnalyze();
+          state.filter = ["all", "drama", "debate"].includes(mode) ? mode : "all";
+          state.currentItem = chooseRandomItem();
+          state.wordStatuses = null;
+          document.getElementById("result-card").classList.add("hidden");
+          renderStage();
+        },
+
+        pickRandomSentence() {
+          if (state.isRecording) return;
+          state.currentItem = chooseRandomItem();
+          state.wordStatuses = null;
+          document.getElementById("result-card").classList.add("hidden");
+          document.getElementById("mic-status").textContent =
+            "Ready! Take a deep breath and tap Start Recording when you are ready.";
+          renderStage();
+        },
+
+        speakDemo(rate) {
+          unlockSfx();
+          populateVoiceSelect();
+          if (!state.currentItem) return;
+          speakText(state.currentItem.sentence, rate || 0.92);
+        },
+
+        speakWord(word) {
+          unlockSfx();
+          populateVoiceSelect();
+          if (!word) return;
+          speakText(word, 0.85);
+          showToast(`🔊 "${word}"`);
+        },
+
+        toggleRecord() {
+          if (state.isRecording) {
+            stopRecordingAndAnalyze();
+          } else {
+            startRecording();
+          }
+        },
+
+        playRecording() {
+          if (!state.recordedAudioUrl) {
+            showToast("No voice recording yet.");
+            return;
+          }
+          if (!state.playbackAudioEl) {
+            state.playbackAudioEl = new Audio();
+            state.playbackAudioEl.playsInline = true;
+          }
+          state.playbackAudioEl.pause();
+          state.playbackAudioEl.src = state.recordedAudioUrl;
+          state.playbackAudioEl.currentTime = 0;
+          state.playbackAudioEl.play().catch(() => {
+            showToast("Unable to play audio on this browser.");
+          });
+        },
+
+        retryCurrent() {
+          state.wordStatuses = null;
+          document.getElementById("result-card").classList.add("hidden");
+          document.getElementById("mic-status").textContent =
+            "Ready! Tap Start Recording and give it your best voice!";
+          renderStage();
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        },
+
+        openTeacherModal() {
+          document.getElementById("teacher-msg").textContent = "";
+          renderCustomListInModal();
+          document.getElementById("teacher-modal").classList.remove("hidden");
+        },
+
+        closeTeacherModal() {
+          document.getElementById("teacher-modal").classList.add("hidden");
+        },
+
+        addCustomSentence() {
+          const cat = document.getElementById("custom-cat").value === "debate" ? "debate" : "drama";
+          const roleRaw = document.getElementById("custom-role").value.trim();
+          const sentenceRaw = document.getElementById("custom-sentence").value.trim();
+          const tipRaw = document.getElementById("custom-tip").value.trim();
+
+          if (!sentenceRaw || sentenceRaw.split(/\s+/).length < 3) {
+            document.getElementById("teacher-msg").textContent =
+              "⚠️ Please enter a complete English sentence (at least 3 words).";
+            return;
+          }
+
+          const newItem = {
+            id: "cu_" + Date.now(),
+            category: cat,
+            role: roleRaw || (cat === "drama" ? "🎭 Stage Actor" : "⚖️ Class Debater"),
+            sentence: sentenceRaw,
+            tip: tipRaw || "Speak loudly, clearly, and with confidence!"
+          };
+
+          state.customItems.push(newItem);
+          try { localStorage.setItem(STORAGE_CUSTOM, JSON.stringify(state.customItems)); } catch (_) {}
+
+          document.getElementById("custom-sentence").value = "";
+          document.getElementById("custom-tip").value = "";
+          document.getElementById("teacher-msg").textContent = "✅ Sentence added and shown on stage!";
+
+          state.currentItem = newItem;
+          state.wordStatuses = null;
+          document.getElementById("result-card").classList.add("hidden");
+          renderCustomListInModal();
+          renderStage();
+        },
+
+        deleteCustomSentence(id) {
+          state.customItems = state.customItems.filter(x => x.id !== id);
+          try { localStorage.setItem(STORAGE_CUSTOM, JSON.stringify(state.customItems)); } catch (_) {}
+          state.currentItem = chooseRandomItem();
+          renderCustomListInModal();
+          renderStage();
+        },
+
+        resetDefaultSentences() {
+          state.customItems = [];
+          try { localStorage.removeItem(STORAGE_CUSTOM); } catch (_) {}
+          state.currentItem = chooseRandomItem();
+          document.getElementById("teacher-msg").textContent = "✅ Custom pool cleared.";
+          renderCustomListInModal();
+          renderStage();
+        },
+
+        copyShareLink() {
+          if (!state.customItems.length) {
+            document.getElementById("teacher-msg").textContent =
+              "ℹ️ Add at least one custom sentence first.";
+            return;
+          }
+          const base = window.location.origin + window.location.pathname;
+          const encoded = encodeUtf8Base64(JSON.stringify(state.customItems));
+          const url = `${base}?custom=${encodeURIComponent(encoded)}`;
+          navigator.clipboard.writeText(url).then(() => {
+            document.getElementById("teacher-msg").textContent =
+              "🔗 Student link copied! Paste it into Google Classroom or create a QR code.";
+          }).catch(() => {
+            prompt("Copy this link for students:", url);
+          });
+        }
+      };
+
+      initAudioAssets();
+      loadSavedData();
+      updateBestBadge();
+      state.currentItem = chooseRandomItem();
+      renderStage();
+
+      if (window.speechSynthesis) {
+        populateVoiceSelect();
+        window.speechSynthesis.onvoiceschanged = populateVoiceSelect;
+        setTimeout(populateVoiceSelect, 350);
+      }
+    })();
+  </script>
+</body>
+</html>
